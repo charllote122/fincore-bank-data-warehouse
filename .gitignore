@@ -1,0 +1,81 @@
+fincore_bank.sql
+
+# ==========================================
+# PYTHON VIRTUAL ENVIRONMENTS
+# ==========================================
+.venv/
+venv/
+env/
+ENV/
+
+# ==========================================
+# PYTHON CACHE FILES
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# ENVIRONMENT VARIABLES AND SECRETS
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# ==========================================
+# JUPYTER NOTEBOOK CHECKPOINTS
+# ==========================================
+.ipynb_checkpoints/
+
+# ==========================================
+# IDE AND EDITOR FILES
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# LOGS AND TEMPORARY FILES
+# ==========================================
+*.log
+logs/
+tmp/
+temp/
+
+# ==========================================
+# GENERATED DATASETS
+# ==========================================
+data/raw/
+data/processed/
+data/rejected/
+
+# ==========================================
+# DATABASE BACKUPS AND LOCAL DATABASE FILES
+# ==========================================
+*.sql.gz
+*.dump
+*.backup
+*.sqlite3
+*.db
+
+# ==========================================
+# OPERATING SYSTEM FILES
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# BUILD AND DISTRIBUTION FILES
+# ==========================================
+build/
+dist/
+*.egg-info/
