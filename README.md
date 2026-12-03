@@ -28,10 +28,10 @@ The goal is to develop a complete data engineering workflow, from data generatio
 | Technology | Purpose | Status |
 |---|---|---|
 | Python | Data generation, profiling and cleaning | Implemented |
-| PostgreSQL 16 | Relational database and data warehouse | Implemented |
+| PostgreSQL 16 | Relational database and warehouse development | Implemented |
 | SQL | Data validation, transformation and analysis | Implemented |
-| Git and GitHub | Version control and project documentation | Implemented |
-| PostgreSQL FDW | Connecting source and warehouse databases | Implemented |
+| Git and GitHub | Version control and documentation | Implemented |
+| PostgreSQL FDW | Source-to-warehouse connectivity | Implemented |
 | Apache Airflow | Workflow orchestration | Planned |
 | Power BI | Business intelligence and visualization | Planned |
 | Docker | Containerization | Planned |
@@ -50,17 +50,19 @@ The project currently contains four synthetic banking datasets.
 
 The datasets represent a simulated Kenyan banking environment.
 
+---
+
 ## Phase 1: Data Generation, Profiling and Cleaning
 
 Generated synthetic banking datasets using Python.
 
-Activities included:
+### Activities
 
-- Generating customers, branches, accounts and transactions.
-- Profiling datasets to understand their structure and quality.
-- Identifying missing values, duplicates and invalid records.
-- Cleaning and validating the datasets.
-- Preparing processed data for database loading.
+- Generated customers, branches, accounts and transactions.
+- Performed data profiling to understand dataset structure and quality.
+- Identified missing values, duplicates and invalid records.
+- Cleaned and validated the datasets.
+- Prepared processed data for database loading.
 
 ### Data Quality Results
 
@@ -75,18 +77,20 @@ Activities included:
 
 Designed and implemented a relational banking database using PostgreSQL.
 
-The source database consists of four main tables:
+### Source Database Tables
 
-- **Customers:** Customer personal and registration information.
-- **Branches:** Banking branch information and locations.
-- **Accounts:** Customer accounts, account types and balances.
-- **Transactions:** Deposits, withdrawals and transfers.
+| Table | Description |
+|---|---|
+| `customers` | Customer personal and registration information |
+| `branches` | Banking branch information and locations |
+| `accounts` | Customer accounts, account types and balances |
+| `transactions` | Deposits, withdrawals and transfers |
 
-### Entity Relationship Diagram
+### Source Database Entity Relationship Diagram
 
 ![FinCore Bank Entity Relationship Diagram](docs/fincore_bank_erd.png)
 
-The database relationships include:
+### Database Relationships
 
 - One customer can own multiple accounts.
 - One branch can manage multiple accounts.
@@ -97,23 +101,29 @@ The database relationships include:
 
 Implemented database loading, validation and advanced SQL operations using PostgreSQL.
 
-Topics and practical activities included:
+### Topics and Practical Activities
 
 - SQL joins and subqueries.
 - Common Table Expressions (CTEs).
 - Window functions.
 - Aggregate functions and conditional aggregation.
 - Indexing strategies.
-- B-tree and other PostgreSQL index types.
+- B-tree, Hash, GIN, GiST and BRIN indexes.
 - Query execution plans using `EXPLAIN` and `EXPLAIN ANALYZE`.
+- Sequential scans and index scans.
+- Nested Loop, Hash Join and Merge Join.
 - Query performance analysis and optimization.
 - Database constraints and data integrity.
+
+### Practical SQL Engineering
+
+Analyzed query execution plans, compared different join strategies, examined index usage and optimized analytical queries against the banking transaction dataset.
 
 ## Phase 4: Data Warehouse Development
 
 Designed and implemented a dimensional data warehouse for FinCore Bank using PostgreSQL.
 
-The warehouse follows a **Star Schema** architecture consisting of one central fact table and seven dimension tables.
+The warehouse follows a **Star Schema** architecture consisting of one central fact table connected to seven dimension tables.
 
 ### Data Warehouse Architecture
 
@@ -121,19 +131,27 @@ The warehouse follows a **Star Schema** architecture consisting of one central f
 
 | Table | Description |
 |---|---|
-| `fact_transactions` | Stores one record per individual banking transaction. |
+| `fact_transactions` | Stores one record per individual banking transaction |
 
 **Dimension Tables**
 
 | Dimension | Description |
 |---|---|
-| `dim_customer` | Customer information and attributes. |
-| `dim_account` | Bank account information. |
-| `dim_branch` | Branch information and locations. |
-| `dim_date` | Calendar and date attributes. |
-| `dim_channel` | Transaction channels. |
-| `dim_transaction_type` | Transaction types. |
-| `dim_transaction_status` | Transaction statuses. |
+| `dim_customer` | Customer information and attributes |
+| `dim_account` | Bank account information |
+| `dim_branch` | Branch information and locations |
+| `dim_date` | Calendar and date attributes |
+| `dim_channel` | Transaction channels |
+| `dim_transaction_type` | Transaction types |
+| `dim_transaction_status` | Transaction statuses |
+
+### Data Warehouse Star Schema Diagram
+
+The Star Schema places `fact_transactions` at the centre, connected to seven dimension tables through foreign-key relationships.
+
+![FinCore Bank Star Schema](docs/fincore_bank_star_schema.png)
+
+The model uses a grain of one row per individual source banking transaction.
 
 ### Implementation Activities
 
@@ -151,7 +169,16 @@ The warehouse follows a **Star Schema** architecture consisting of one central f
 - Validated source-to-warehouse relationships.
 - Reconciled transaction counts and monetary totals between the source and warehouse.
 
-**SCD Type 2 note:** The dimensions currently contain an initial snapshot. Their structures support historical versioning, but ongoing historical change tracking has not yet been implemented.
+### Slowly Changing Dimensions
+
+Customer, account and branch dimensions include:
+
+- Effective start dates.
+- Effective end dates.
+- Current-record indicators.
+- Surrogate keys.
+
+These structures prepare the dimensions for SCD Type 2 historical versioning. The current warehouse contains an initial snapshot; ongoing historical change tracking has not yet been implemented.
 
 ### Warehouse Data Summary
 
@@ -185,6 +212,8 @@ Successfully reconciled the source database against the warehouse.
 
 All transaction counts and monetary totals matched between the source and warehouse.
 
+---
+
 ## Project Structure
 
 ```text
@@ -195,7 +224,9 @@ financial-data-warehouse/
 │   └── rejected/
 ├── docs/
 │   ├── fincore_bank_erd.drawio
-│   └── fincore_bank_erd.png
+│   ├── fincore_bank_erd.png
+│   ├── fincore_bank_star_schema.drawio
+│   └── fincore_bank_star_schema.png
 ├── reports/
 │   └── README.md
 ├── sql/
@@ -234,7 +265,7 @@ Generated datasets, local environment files and database backups are excluded fr
 - PostgreSQL 16
 - Git
 
-### Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/charllote122/fincore-bank-data-warehouse.git
@@ -242,7 +273,7 @@ git clone https://github.com/charllote122/fincore-bank-data-warehouse.git
 cd fincore-bank-data-warehouse
 ```
 
-### Create a Virtual Environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
@@ -254,13 +285,13 @@ Activate it on Windows:
 .venv\Scripts\activate
 ```
 
-### Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Database Setup
+### 4. Database Setup
 
 Create the source PostgreSQL database named `fincore_bank` and execute the source database SQL scripts in their documented order.
 
@@ -271,9 +302,9 @@ For the data warehouse:
 3. Configure the PostgreSQL Foreign Data Wrapper connection to the source database.
 4. Execute the warehouse SQL scripts in their documented order.
 
-The source database and warehouse database must both be available for the FDW-based loading scripts.
+Both databases must be available for the FDW-based loading scripts.
 
-### Generate Datasets
+### 5. Generate Datasets
 
 Run the Python generator scripts from the project root. For example:
 
@@ -287,9 +318,27 @@ Refer to the individual scripts and their documentation for additional configura
 
 The next project phases will focus on:
 
-- **Phase 5:** ETL/ELT pipeline development using Python.
-- **Phase 6:** Workflow orchestration and production practices using Apache Airflow and Docker.
-- **Phase 7:** Analytics, reporting and dashboard development using Power BI.
+### Phase 5: ETL/ELT Pipeline Development
+
+- Python-based extraction from PostgreSQL.
+- Data transformation and validation.
+- Automated loading into warehouse dimensions and fact tables.
+- Incremental data loading.
+- Error handling and logging.
+
+### Phase 6: Orchestration and Production
+
+- Apache Airflow DAG development.
+- Docker-based execution environment.
+- Workflow scheduling and monitoring.
+- Pipeline reliability and production practices.
+
+### Phase 7: Analytics and Reporting
+
+- Analytical SQL queries.
+- Power BI data connections.
+- Financial performance dashboards.
+- Transaction and customer analysis.
 
 ## Disclaimer
 
