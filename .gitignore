@@ -79,3 +79,9 @@ desktop.ini
 build/
 dist/
 *.egg-info/
+
+# ==========================================
+# LOCAL TEST BACKUPS AND REVIEW ARCHIVES
+# ==========================================
+tests_backup_before_cleanup/
+*.zip
