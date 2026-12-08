@@ -1,0 +1,98 @@
+name: fincore-airflow
+
+x-airflow-common: &airflow-common
+  build:
+    context: .
+    dockerfile: airflow/Dockerfile
+  image: fincore-airflow:2.8.1
+  user: "50000:0"
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow_metadata_password@fincore-airflow-postgres/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+
+    # FinCore database connection settings
+    DB_HOST: host.docker.internal
+    DB_PORT: ${DB_PORT:-5432}
+    DB_USER: ${DB_USER:?DB_USER must be set in .env}
+    DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+    SOURCE_DB_NAME: ${SOURCE_DB_NAME:-fincore_bank}
+    WAREHOUSE_DB_NAME: ${WAREHOUSE_DB_NAME:-fincore_warehouse}
+
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - ./airflow/logs:/opt/airflow/logs
+    - ./airflow/config:/opt/airflow/config
+    - ./airflow/plugins:/opt/airflow/plugins
+
+services:
+
+  # Dedicated PostgreSQL database for Airflow metadata
+  airflow-postgres:
+    image: postgres:15
+    container_name: fincore-airflow-postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow_metadata_password
+      POSTGRES_DB: airflow
+    volumes:
+      - fincore_airflow_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow", "-d", "airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Initialize Airflow's metadata database and administrator account
+  airflow-init:
+    <<: *airflow-common
+    container_name: fincore-airflow-init
+    depends_on:
+      airflow-postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow_metadata_password@fincore-airflow-postgres/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: airflow
+      _AIRFLOW_WWW_USER_PASSWORD: airflow
+      _AIRFLOW_WWW_USER_FIRSTNAME: FinCore
+      _AIRFLOW_WWW_USER_LASTNAME: Admin
+      _AIRFLOW_WWW_USER_EMAIL: admin@fincore.local
+    command: version
+    restart: "no"
+
+  # Airflow web interface
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: fincore-airflow-webserver
+    depends_on:
+      airflow-postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    command: webserver
+    restart: unless-stopped
+
+  # Airflow scheduler and Docker task launcher
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: fincore-airflow-scheduler
+    depends_on:
+      airflow-postgres:
+        condition: service_healthy
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/logs:/opt/airflow/logs
+      - ./airflow/config:/opt/airflow/config
+      - ./airflow/plugins:/opt/airflow/plugins
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: scheduler
+    restart: unless-stopped
+
+volumes:
+  fincore_airflow_postgres_data:

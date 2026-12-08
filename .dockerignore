@@ -1,0 +1,39 @@
+
+# Git files
+.git/
+.gitignore
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local datasets and database files
+data/
+*.sql
+*.dump
+*.backup
+*.db
+
+# Tests and temporary files
+tests/
+tests_backup_before_cleanup/
+*.zip
+
+# Logs
+*.log
+logs/
+
+# IDE files
+.vscode/
+.idea/

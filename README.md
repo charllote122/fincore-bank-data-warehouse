@@ -1,14 +1,14 @@
 # FinCore Bank – Financial Data Warehouse
 
-An end-to-end financial data engineering project focused on building a banking data warehouse using Python, PostgreSQL and SQL, with planned extensions for Apache Airflow, Docker and Power BI.
+An end-to-end data engineering project that builds a simulated Kenyan banking data platform using Python, PostgreSQL, SQL, Docker and Apache Airflow.
+
+The project demonstrates the complete data engineering workflow: synthetic data generation, data profiling, cleaning, relational database development, dimensional modeling, incremental ETL processing, workflow orchestration, automated testing and source-to-warehouse reconciliation.
 
 ## Project Overview
 
-FinCore Bank is a simulated banking data engineering project designed to demonstrate the development of a data platform for managing, processing, validating and analyzing financial data.
+FinCore Bank is a simulated banking environment built to demonstrate practical data engineering skills.
 
-The project uses synthetic Kenyan banking data to simulate customers, branches, accounts and financial transactions.
-
-The goal is to develop a complete data engineering workflow, from data generation and quality validation to relational database development, dimensional modeling, ETL pipeline development, workflow orchestration and business intelligence reporting.
+The platform processes synthetic banking data representing customers, branches, accounts and financial transactions. It uses PostgreSQL as the source and warehouse database, Python for ETL processing, Docker for containerization and Apache Airflow for workflow orchestration.
 
 ## Project Objectives
 
@@ -17,33 +17,36 @@ The goal is to develop a complete data engineering workflow, from data generatio
 - Develop reusable Python data cleaning pipelines.
 - Design relational databases using PostgreSQL.
 - Implement database constraints and referential integrity.
-- Develop advanced SQL queries for financial analysis.
-- Design and implement a dimensional data warehouse.
-- Build incremental ETL pipelines.
-- Implement data validation, rejection handling and error recovery.
-- Monitor pipeline execution and maintain ETL checkpoints.
-- Orchestrate workflows using Apache Airflow.
-- Develop analytical dashboards using Power BI.
+- Apply advanced SQL concepts and query optimization.
+- Design a dimensional data warehouse using a Star Schema.
+- Develop incremental and batch-based ETL pipelines.
+- Implement validation, rejection handling and failure recovery.
+- Maintain ETL checkpoints and execution logs.
+- Containerize ETL execution using Docker.
+- Orchestrate ETL workflows using Apache Airflow.
+- Prepare the warehouse for business intelligence reporting.
 
 ## Technologies
 
 | Technology | Purpose | Status |
 |---|---|---|
-| Python | Data generation, profiling, cleaning and ETL | Implemented |
+| Python | Data generation, cleaning and ETL | Implemented |
 | PostgreSQL 16 | Source database and data warehouse | Implemented |
-| SQL | Database engineering, transformations and analysis | Implemented |
-| psycopg | Python-to-PostgreSQL connectivity | Implemented |
+| SQL | Database engineering and analysis | Implemented |
+| pandas | Data manipulation | Implemented |
+| psycopg | Python/PostgreSQL connectivity | Implemented |
 | PostgreSQL FDW | Source-to-warehouse connectivity | Implemented |
+| pytest | Automated testing | Implemented |
+| Docker | Containerized ETL and orchestration environment | Implemented |
+| Apache Airflow 2.8.1 | Workflow orchestration and monitoring | Implemented |
 | Git and GitHub | Version control and documentation | Implemented |
-| Apache Airflow | Workflow orchestration | Planned |
-| Docker | Containerized orchestration environment | Planned |
 | Power BI | Business intelligence and visualization | Planned |
 
 ## Dataset Overview
 
 The project initially generated four synthetic banking datasets.
 
-| Dataset | Records |
+| Dataset | Initial records |
 |---|---:|
 | Customers | 10,000 |
 | Branches | 50 |
@@ -53,60 +56,58 @@ The project initially generated four synthetic banking datasets.
 
 The datasets represent a simulated Kenyan banking environment.
 
-Additional transactions were introduced during ETL integration and reliability testing.
+Additional records with `ETL-` transaction references were introduced during integration, validation and recovery testing. These are test records, not part of the original 100,000 business transactions.
 
 ---
 
 ## Phase 1: Data Generation, Profiling and Cleaning
 
-Generated synthetic banking datasets using Python.
+**Status: Completed**
+
+Generated synthetic banking datasets using Python and Faker.
 
 ### Activities
 
 - Generated customers, branches, accounts and transactions.
-- Performed data profiling to understand dataset structure and quality.
+- Profiled datasets to understand their structure and quality.
 - Identified missing values, duplicates and invalid records.
-- Cleaned and validated the datasets.
-- Prepared processed data for database loading.
-
-### Data Quality Activities
-
-- Generated 10,000 customer records.
-- Generated 50 branch records.
-- Generated 15,000 account records.
-- Generated 100,000 transaction records.
-- Performed primary key uniqueness and foreign key integrity checks.
+- Cleaned and normalized inconsistent values.
+- Validated primary keys and foreign key relationships.
 - Prepared cleaned datasets for PostgreSQL ingestion.
 
 ## Phase 2: Database Design and PostgreSQL
 
-Designed and implemented a relational banking database using PostgreSQL.
+**Status: Completed**
 
-### Source Database Tables
+Designed and implemented the source banking database using PostgreSQL 16.
+
+### Source database
+
+Database: `fincore_bank`
 
 | Table | Description |
 |---|---|
-| `customers` | Customer personal and registration information |
+| `customers` | Customer information |
 | `branches` | Banking branch information and locations |
-| `accounts` | Customer accounts, account types and balances |
+| `accounts` | Customer accounts and account details |
 | `transactions` | Deposits, withdrawals and transfers |
 
-### Source Database Entity Relationship Diagram
-
-![FinCore Bank Entity Relationship Diagram](docs/fincore_bank_erd.png)
-
-### Database Relationships
+### Database relationships
 
 - One customer can own multiple accounts.
 - One branch can manage multiple accounts.
 - One account can have multiple transactions.
 - A transaction can optionally reference another account as its counterparty.
 
+Implemented primary keys, foreign keys, constraints and data integrity checks.
+
 ## Phase 3: Data Loading and Advanced SQL Engineering
 
-Implemented database loading, validation and advanced SQL operations using PostgreSQL.
+**Status: Completed**
 
-### Topics and Practical Activities
+Applied advanced SQL concepts and PostgreSQL database engineering techniques.
+
+### Topics and practical activities
 
 - SQL joins and subqueries.
 - Common Table Expressions (CTEs).
@@ -120,59 +121,51 @@ Implemented database loading, validation and advanced SQL operations using Postg
 - Query performance analysis and optimization.
 - Database constraints and data integrity.
 
-### Practical SQL Engineering
-
-Analyzed query execution plans, compared different join strategies, examined index usage and optimized analytical queries against the banking transaction dataset.
-
 ## Phase 4: Data Warehouse Development
 
-Designed and implemented a dimensional data warehouse for FinCore Bank using PostgreSQL.
+**Status: Completed**
 
-The warehouse follows a **Star Schema** architecture consisting of one central fact table connected to seven dimension tables.
+Designed and implemented a dimensional data warehouse using PostgreSQL.
 
-### Data Warehouse Architecture
+Database: `fincore_warehouse`
 
-**Fact Table**
+Schema: `warehouse`
+
+### Data warehouse architecture
+
+The warehouse follows a Star Schema with one central fact table connected to seven dimension tables.
+
+**Fact table**
 
 | Table | Description |
 |---|---|
-| `fact_transactions` | Stores one record per individual banking transaction |
+| `fact_transactions` | Stores individual banking transactions |
 
-**Dimension Tables**
+**Dimension tables**
 
 | Dimension | Description |
 |---|---|
-| `dim_customer` | Customer information and attributes |
-| `dim_account` | Bank account information |
+| `dim_customer` | Customer information |
+| `dim_account` | Account information |
 | `dim_branch` | Branch information and locations |
 | `dim_date` | Calendar and date attributes |
 | `dim_channel` | Transaction channels |
 | `dim_transaction_type` | Transaction types |
 | `dim_transaction_status` | Transaction statuses |
 
-### Data Warehouse Star Schema Diagram
+### Implementation activities
 
-The Star Schema places `fact_transactions` at the centre, connected to seven dimension tables through foreign-key relationships.
-
-![FinCore Bank Star Schema](docs/fincore_bank_star_schema.png)
-
-The model uses a grain of one row per individual source banking transaction.
-
-### Implementation Activities
-
-- Created a separate PostgreSQL database named `fincore_warehouse`.
-- Created a dedicated `warehouse` schema.
-- Designed and implemented seven dimension tables and one fact table.
-- Implemented surrogate keys using PostgreSQL identity columns.
-- Applied primary keys, foreign keys, unique constraints and check constraints.
-- Created indexes to enforce current-row uniqueness for selected dimensions.
-- Implemented SCD Type 2-ready structures for customer, account and branch dimensions.
+- Created a separate warehouse database.
+- Designed seven dimension tables and one fact table.
+- Implemented surrogate keys.
+- Applied primary keys, foreign keys and check constraints.
+- Created indexes for warehouse queries.
+- Prepared customer, account and branch dimensions for SCD Type 2 historical tracking.
 - Populated the date dimension using PostgreSQL `GENERATE_SERIES()`.
 - Connected the source database using PostgreSQL Foreign Data Wrapper (`postgres_fdw`).
-- Loaded dimension records from the source database.
-- Loaded the initial 100,000 transactions into the fact table.
+- Loaded dimensions and fact records.
 - Validated source-to-warehouse relationships.
-- Reconciled transaction counts and monetary totals between the source and warehouse.
+- Reconciled transaction counts and monetary totals.
 
 ### Slowly Changing Dimensions
 
@@ -183,11 +176,11 @@ Customer, account and branch dimensions include:
 - Current-record indicators.
 - Surrogate keys.
 
-These structures prepare the dimensions for SCD Type 2 historical versioning. The current warehouse contains an initial snapshot; ongoing historical change tracking has not yet been implemented.
+These structures are SCD Type 2-ready. Full ongoing historical change tracking has not yet been implemented.
 
-### Initial Warehouse Data Summary
+### Initial warehouse data summary
 
-| Table | Initial Records |
+| Table | Initial records |
 |---|---:|
 | `dim_customer` | 10,000 |
 | `dim_account` | 15,000 |
@@ -198,90 +191,92 @@ These structures prepare the dimensions for SCD Type 2 historical versioning. Th
 | `dim_transaction_status` | 3 |
 | `fact_transactions` | 100,000 |
 
-### Initial Source-to-Warehouse Reconciliation
+### Source-to-warehouse reconciliation
 
-The initial 100,000 transactions were reconciled successfully.
+The original business dataset was reconciled successfully.
 
 | Metric | Source | Warehouse |
 |---|---:|---:|
-| Total transactions | 100,000 | 100,000 |
+| Business transactions | 100,000 | 100,000 |
 | Total transaction amount | KES 12,487,652,128.77 | KES 12,487,652,128.77 |
 
-All initial transaction counts and monetary totals matched.
+Both transaction counts and monetary totals matched exactly after excluding additional ETL test records identified by their `ETL-` transaction references.
 
----
-
-## Phase 5: ETL Pipeline Development
+## Phase 5: Python ETL Pipeline Development
 
 **Status: Completed**
 
-Developed a reusable Python-based ETL pipeline to extract banking transactions from the source PostgreSQL database, transform and validate records, handle rejected transactions and load valid data into the dimensional warehouse.
+Developed a reusable Python-based ETL pipeline to extract banking transactions from PostgreSQL, transform and validate records, handle rejected transactions and load valid records into the dimensional warehouse.
 
-The pipeline supports incremental extraction, checkpoint management, transactional loading, duplicate detection, logging and failure recovery.
-
-### ETL Architecture
-
-The pipeline follows an ETL (Extract, Transform, Load) approach:
+### ETL workflow
 
 1. Extract new transactions from the source database.
 2. Transform and normalize extracted records.
-3. Validate transaction records using Python.
+3. Validate transaction records.
 4. Separate valid and rejected records.
-5. Store rejected transactions with their rejection reasons.
+5. Store rejected records with their rejection reasons.
 6. Load valid transactions into the warehouse fact table.
 7. Update the ETL checkpoint.
 8. Record pipeline execution details.
 
-### Python ETL Modules
+### Python ETL modules
 
 | Module | Responsibility |
 |---|---|
 | `config.py` | Environment configuration |
-| `connections.py` | Source and warehouse database connections |
+| `connections.py` | Database connections |
 | `extract.py` | Incremental extraction and batch processing |
 | `transform.py` | Data transformation and normalization |
-| `validate.py` | Transaction data quality validation |
+| `validate.py` | Transaction validation |
 | `reject.py` | Rejected transaction storage |
 | `load.py` | Transactional warehouse loading and duplicate handling |
 | `logger.py` | Pipeline execution logging |
-| `pipeline.py` | ETL pipeline orchestration and checkpoint management |
+| `pipeline.py` | ETL orchestration and checkpoint management |
 
-### ETL Reliability and Data Integrity
+### ETL reliability and data integrity
 
-The pipeline includes reliability features designed to protect warehouse consistency.
+The pipeline supports:
 
 - Incremental extraction using transaction checkpoints.
-- Batch-based transaction processing.
+- Batch-based processing.
 - Validation of transaction IDs, amounts, types, statuses and channels.
 - Rejection of invalid transactions with recorded reasons.
 - Duplicate transaction detection.
 - Conflicting duplicate detection.
 - Transactional warehouse loading.
 - Atomic checkpoint updates.
-- Rollback on warehouse loading or rejection-storage failures.
-- Pipeline execution logging and failure tracking.
-- Recovery after failed pipeline executions.
+- Rollback on loading or rejection-storage failures.
+- Pipeline execution logging.
+- Recovery after failed executions.
 
-### Automated Testing
+### Database monitoring tables
+
+The pipeline uses:
+
+- `warehouse.etl_checkpoint` for tracking incremental processing.
+- `warehouse.etl_run_log` for execution history and pipeline status.
+- `staging.rejected_transactions` for rejected records.
+
+### Automated testing
 
 The ETL implementation is supported by automated tests using `pytest`.
 
-Current test coverage includes:
+Test coverage includes:
 
-| Test module | Testing area |
-|---|---|
-| `test_connections.py` | Database connectivity |
-| `test_extraction.py` | Incremental and batch extraction |
-| `test_transform.py` | Data transformation |
-| `test_validation.py` | Data validation |
-| `test_new_transaction.py` | New transaction processing |
-| `test_partial_failure_recovery.py` | Partial failure recovery |
-| `test_pipeline_conflicting_duplicate.py` | Conflicting duplicates |
-| `test_pipeline_duplicate.py` | Duplicate handling |
-| `test_pipeline_integration.py` | Pipeline integration |
-| `test_pipeline_mixed_records.py` | Mixed valid and invalid records |
+- Database connectivity.
+- Incremental extraction.
+- Batch processing.
+- Data transformation.
+- Data validation.
+- New transaction processing.
+- Mixed valid and invalid records.
+- Duplicate handling.
+- Conflicting duplicate handling.
+- Partial failure recovery.
+- Pipeline integration.
+- Warehouse loading failure recovery.
 
-**Latest test result: 59 tests passed.**
+**Previously recorded test result: 59 tests passed.**
 
 Run the test suite using:
 
@@ -289,12 +284,94 @@ Run the test suite using:
 python -m pytest tests/ -v
 ```
 
+## Phase 6: Docker and Apache Airflow Orchestration
+
+**Status: Implemented and successfully executed**
+
+Containerized the ETL application and integrated it with Apache Airflow to automate and monitor pipeline execution.
+
+### Docker implementation
+
+- Created a Docker image for the Python ETL application.
+- Configured the application environment and dependencies.
+- Used Docker Compose to manage Airflow services.
+- Configured persistent storage for Airflow metadata.
+- Configured Docker access for Airflow task execution.
+- Enabled communication between the ETL container and PostgreSQL databases.
+
+ETL Docker image:
+
+`fincore-etl:1.0`
+
+### Apache Airflow implementation
+
+Implemented an Airflow DAG named:
+
+`fincore_bank_etl`
+
+The DAG uses the DockerOperator to execute the existing Python ETL application inside a separate Docker container.
+
+### Airflow architecture
+
+1. Airflow scheduler monitors the DAG.
+2. The DAG schedules or triggers an ETL task.
+3. DockerOperator launches the ETL container.
+4. The ETL application connects to the source and warehouse PostgreSQL databases.
+5. The pipeline performs incremental processing.
+6. Execution results are recorded in the warehouse ETL run log.
+7. Airflow records the task execution state.
+
+### Airflow configuration
+
+- Apache Airflow 2.8.1.
+- LocalExecutor.
+- DockerOperator.
+- Docker-based ETL execution.
+- PostgreSQL metadata database.
+- Airflow PostgreSQL connection management.
+- Scheduled DAG execution.
+- Task execution monitoring.
+
+### Orchestration verification
+
+Successful scheduled and manual DAG executions were verified.
+
+The latest controlled execution completed successfully, and the DAG was subsequently paused to prevent additional scheduled runs during final project verification.
+
+The Airflow task successfully executed the Dockerized ETL pipeline. The latest ETL run found no new eligible transactions, which was expected because the pipeline checkpoint had already advanced beyond the available new transaction IDs.
+
+## Phase 7: Business Intelligence and Analytics
+
+**Status: Planned**
+
+The next development phase is to connect Power BI to the PostgreSQL warehouse and build an interactive banking analytics dashboard.
+
+### Planned dashboard components
+
+- Executive banking performance overview.
+- Total transaction value and transaction volume.
+- Successful, failed and pending transaction analysis.
+- Transaction trends over time.
+- Transaction channel performance.
+- Branch performance comparison.
+- Customer and account activity analysis.
+- Transaction type analysis.
+- County-level banking performance.
+
+The dashboard will use the reconciled business dataset and the warehouse dimensional model.
+
 ---
 
 ## Project Structure
 
 ```text
 financial-data-warehouse/
+│
+├── airflow/
+│   ├── dags/
+│   │   └── fincore_bank_etl.py
+│   └── Dockerfile
+│
 ├── docs/
 │   ├── fincore_bank_erd.drawio
 │   ├── fincore_bank_erd.png
@@ -323,26 +400,9 @@ financial-data-warehouse/
 │
 ├── src/
 │   ├── generators/
-│   │   ├── accounts.py
-│   │   ├── branches.py
-│   │   ├── customers.py
-│   │   └── transactions.py
-│   │
 │   ├── profiling/
-│   │   ├── analyze_rejections.py
-│   │   ├── profile_accounts.py
-│   │   ├── profile_branches.py
-│   │   ├── profile_customers.py
-│   │   └── profile_transactions.py
-│   │
 │   ├── cleaning/
-│   │   ├── clean_accounts.py
-│   │   ├── clean_branches.py
-│   │   ├── clean_customers.py
-│   │   └── clean_transactions.py
-│   │
 │   └── etl/
-│       ├── __init__.py
 │       ├── config.py
 │       ├── connections.py
 │       ├── extract.py
@@ -354,20 +414,12 @@ financial-data-warehouse/
 │       └── pipeline.py
 │
 ├── tests/
-│   ├── __init__.py
-│   ├── test_connections.py
-│   ├── test_extraction.py
-│   ├── test_new_transaction.py
-│   ├── test_partial_failure_recovery.py
-│   ├── test_pipeline_conflicting_duplicate.py
-│   ├── test_pipeline_duplicate.py
-│   ├── test_pipeline_integration.py
-│   ├── test_pipeline_mixed_records.py
-│   ├── test_transform.py
-│   └── test_validation.py
 │
+├── .dockerignore
 ├── .env.example
 ├── .gitignore
+├── Dockerfile
+├── docker-compose.yml
 ├── README.md
 └── requirements.txt
 ```
@@ -378,69 +430,88 @@ financial-data-warehouse/
 
 - Python 3.11+
 - PostgreSQL 16
+- Docker Desktop
 - Git
+- Apache Airflow environment (configured through Docker Compose)
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/charllote122/fincore-bank-data-warehouse.git
 cd fincore-bank-data-warehouse
 ```
 
-### 2. Create a Virtual Environment
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment on Windows using Git Bash:
+Activate it on Windows using Git Bash:
 
 ```bash
 source .venv/Scripts/activate
 ```
 
-### 3. Install Dependencies
+### 3. Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure Environment Variables
+### 4. Configure environment variables
 
-Copy `.env.example` to `.env` and update the database credentials.
+Copy `.env.example` to `.env` and update the database connection settings.
 
-Never commit your actual `.env` file.
+Never commit the actual `.env` file or expose database credentials.
 
 ### 5. Configure PostgreSQL
 
 Create the source database `fincore_bank` and warehouse database `fincore_warehouse`.
 
-Execute the SQL scripts in their documented order. Configure PostgreSQL FDW connectivity between the databases before running the relevant warehouse loading scripts.
+Execute the SQL scripts in their documented order. Configure PostgreSQL FDW connectivity before executing the relevant warehouse loading scripts.
 
-### 6. Run Automated Tests
+### 6. Run automated tests
 
 ```bash
 python -m pytest tests/ -v
 ```
 
+### 7. Build the ETL Docker image
+
+```bash
+docker build -t fincore-etl:1.0 .
+```
+
+### 8. Start the Airflow environment
+
+```bash
+docker compose up -d --build
+```
+
+Configure the required Airflow PostgreSQL connection before executing the DAG. Review the Airflow configuration and environment variables before running the pipeline.
+
 ---
 
-## Upcoming Development
+## Skills Demonstrated
 
-### Phase 6: Workflow Orchestration
+This project demonstrates practical experience in:
 
-- Develop Apache Airflow DAGs.
-- Integrate the Python ETL pipeline with Airflow.
-- Configure Docker-based execution.
-- Schedule and monitor pipeline runs.
-- Implement production-oriented orchestration practices.
-
-### Phase 7: Analytics and Reporting
-
-- Develop analytical SQL queries.
-- Connect Power BI to the warehouse.
-- Build financial performance dashboards.
-- Analyze transaction trends, customer activity and branch performance.
+- Python programming and data processing.
+- PostgreSQL database development.
+- Advanced SQL and query optimization.
+- Relational database design.
+- Dimensional data modeling.
+- Star Schema architecture.
+- Incremental ETL development.
+- Data quality validation.
+- Error handling and recovery.
+- Database transactions and rollback.
+- Automated testing with pytest.
+- Docker containerization.
+- Apache Airflow orchestration.
+- Data reconciliation and pipeline monitoring.
+- Git and GitHub project management.
 
 ## Disclaimer
 
@@ -448,4 +519,6 @@ This project uses synthetic data for educational and portfolio purposes. It does
 
 ## Author
 
-Developed as a practical data engineering portfolio project demonstrating Python, PostgreSQL, advanced SQL, dimensional modeling, ETL pipeline development, data validation and pipeline reliability.
+Developed as a practical data engineering portfolio project demonstrating the design and implementation of an end-to-end financial data warehouse using Python, PostgreSQL, SQL, Docker and Apache Airflow.
+
+**GitHub:** https://github.com/charllote122
